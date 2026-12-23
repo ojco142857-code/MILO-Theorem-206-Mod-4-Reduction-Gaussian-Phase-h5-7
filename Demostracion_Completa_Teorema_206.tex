@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent{\small\textbf{Tabla \thetablacnt:} #1}\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on Completa y Autocontenida del Teorema \#206 de MILO}\\[0.5em]
+{\large Reducci\'on Universal M\'odulo $4$ de la Fase Gaussiana $h_{5,7}$ y Exclusi\'on en $c = 1$}\\[0.5em]
+{\normalsize Identificador Lean 4: \path{phase7}}\\[0.7em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad---\quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 22 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on paso a paso, completa y autocontenida del Teorema \#206 del \'Indice Maestro de MILO (\path{phase7}, C\'odigo \#1) y de sus cinco motores estructurales. En el problema $9/9$ estrictamente positivo (nueve enteros positivos distintos $z_i \in \mathbb{Z}_{>0}$, primitivos, con cuadrados $+z_i^2 > 0$ y las ocho sumas m\'agicas iguales a $3E^2$), tras el cierre incondicional de $N_1$ ($\omega(E)=1$) y $N_2$ ($\omega(E)=2$), el C\'odigo \#1 analiza la familia infinita de centros triprimos $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$). Reduciendo la fase gaussiana normalizada de $\pi_5 = 1 + 2i$ al cuerpo finito $(\mathbb{Z}/7\mathbb{Z})[i]$, el Teorema \#206 demuestra que toda potencia $h_{5,7}^a$ depende \'unicamente de $a \bmod 4$, lo que dispara el cierre modular inmediato de la rama $c = 1$ para todos los exponentes $a \in \mathbb{N}$.
+
+\medskip\noindent\textbf{Enunciado completo del Teorema \#206 (\path{phase7}).}\par\smallskip\noindent
+\textit{En \path{G (ZMod 7)} $= (\mathbb{Z}/7\mathbb{Z}) \times (\mathbb{Z}/7\mathbb{Z})$ con el producto gaussiano $\mathrm{gm}((x_1,y_1),(x_2,y_2)) = (x_1 x_2 - y_1 y_2,\, x_1 y_2 + y_1 x_2)$ y potencias $\mathrm{gp}(z, n)$, el elemento $h_{5,7} = (0, 1)$ satisface para todo $a \in \mathbb{N}$:}
+\[
+\mathrm{gp}(h_{5,7}, a) = \mathrm{gp}(h_{5,7}, a \bmod 4).
+\]
+
+\medskip\noindent\textbf{Motores estructurales desarrollados en esta demostraci\'on:}
+\begin{itemize}
+\item \textbf{Motor 1:} \path{normalizacion_y_ciclo_cuatro_h5_7}, que certifica $25 h_{5,7} = (1+2i)^4 \pmod 7$, norma unitaria $N = 1$ y la tabla exacta de las $4$ clases m\'odulo $4$.
+\item \textbf{Motor 2:} \path{paridad_y_parte_imaginaria_h5_7}, que demuestra la reducci\'on con signo m\'odulo $2$ y la ley de paridad de la parte imaginaria ($0$ para $a$ par, $\pm 1$ para $a$ impar).
+\item \textbf{Motor 3:} \path{generalizacion_unidad_imaginaria_anillo}, que extiende el teorema a la unidad imaginaria $(0, 1)$ en cualquier anillo conmutativo $R$.
+\item \textbf{Motor 4:} \path{puente_exclusion_c1_mod7_codigo01}, que conecta directamente \path{phase7} con la exclusi\'on modular completa de $c = 1$ m\'odulo $7$ para todo $a \in \mathbb{N}$.
+\item \textbf{Motor 5:} \path{necesidad_periodo_4_y_contraste_206}, que certifica la minimalidad del per\'iodo $4$ y el contraste frente a $h_{5,191} = (15, 106)$ m\'odulo $191$.
+\end{itemize}
+
+\medskip\noindent\textbf{Delimitaci\'on honesta del alcance.} El Teorema \#206 certifica incondicionalmente la reducci\'on universal m\'odulo $4$ de $h_{5,7}^a$ en $(\mathbb{Z}/7\mathbb{Z})[i]$ y cierra la relaci\'on de signos m\'odulo $7$ en $c = 1$ para todos los exponentes $a \in \mathbb{N}$ de $L = 5^a \cdot 17 \cdot 661$. No cierra por s\'i solo la totalidad de $N_3$ ni resuelve el problema global $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Paso 1: Origen gaussiano y per\'iodo exacto $4$ de $h_{5,7}$ (Motor 1)}
+
+En $\mathbb{Z}[i]$, el primo gaussiano $\pi_5 = 1 + 2i$ satisface $(1 + 2i)^2 = -3 + 4i$ y $(1 + 2i)^4 = -7 - 24i$, de norma $5^4 = 625 = 25^2$. Reduciendo m\'odulo el primo inerte $p = 7 \equiv 3 \pmod 4$:
+\[
+-7 \equiv 0 \pmod 7, \qquad -24 = -4\cdot 7 + 4 \equiv 4 \pmod 7, \qquad 25 = 3\cdot 7 + 4 \equiv 4 \pmod 7.
+\]
+Por consiguiente, en $(\mathbb{Z}/7\mathbb{Z})[i]$ se tiene $25 \cdot (0, 1) \equiv 4 \cdot (0, 1) = (0, 4) \equiv (-7, -24) = (1 + 2i)^4 \pmod 7$, lo que determina de manera \'unica la fase normalizada $h_{5,7} = (0, 1) = i$, cuya norma es $0^2 + 1^2 = 1$.
+
+Calculando directamente las primeras cuatro potencias de $h_{5,7} = (0, 1)$ bajo $\mathrm{gm}$:
+\begin{align*}
+\mathrm{gp}(h_{5,7}, 0) &= (1, 0), \\
+\mathrm{gp}(h_{5,7}, 1) &= \mathrm{gm}((1, 0), (0, 1)) = (0, 1), \\
+\mathrm{gp}(h_{5,7}, 2) &= \mathrm{gm}((0, 1), (0, 1)) = (-1, 0) = (6, 0), \\
+\mathrm{gp}(h_{5,7}, 3) &= \mathrm{gm}((-1, 0), (0, 1)) = (0, -1) = (0, 6), \\
+\mathrm{gp}(h_{5,7}, 4) &= \mathrm{gm}((0, -1), (0, 1)) = (1, 0).
+\end{align*}
+Esto establece \path{period7}: $\mathrm{gp}(h_{5,7}, 2) = (-1, 0)$ y $\mathrm{gp}(h_{5,7}, 4) = (1, 0)$. Para situar $h_{5,7}$ junto a las otras dos fases normalizadas del C\'odigo \#1 ($L = 5^a \cdot 17 \cdot 661$), la Tabla 1 recoge las tres reducciones exactas m\'odulo $7$ certificadas en \path{normalized7}:
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Primo} & \textbf{Factor $\pi$} & \textbf{Identidad $\pi^4 \equiv p^2 h_{p,7} \pmod 7$} & \textbf{Fase $h_{p,7}$} & \textbf{Orden} \\
+\hline
+$5$ & $1 + 2i$ & $(0, 4) \equiv 25\cdot (0, 1)$ & $h_{5,7} = (0, 1) = i$ & $4$ \\
+$17$ & $1 + 4i$ & $(0, 5) \equiv 289\cdot (0, 6)$ & $h_{17,7} = (0, 6) = -i$ & $4$ \\
+$661$ & $6 + 25i$ & $(0, 2) \equiv 436\,921\cdot (0, 1)$ & $h_{661,7} = (0, 1) = i$ & $4$ \\
+\hline
+\end{tabular}
+\tablacaption{Normalizaciones exactas m\'odulo $7$ de los tres primos del centro $L = 5^a \cdot 17 \cdot 661$.}
+\end{center}
+Verificaci\'on directa de las dos normalizaciones auxiliares de la Tabla 1 en $(\mathbb{Z}/7\mathbb{Z})[i]$:
+\begin{align*}
+(1 + 4i)^2 &= -15 + 8i \equiv (-1, 1) \pmod 7, \\
+(1 + 4i)^4 &\equiv (0, -2) \equiv (0, 5) \equiv 2\cdot (0, 6) \equiv 289\cdot (0, 6) \pmod 7, \\
+(6 + 25i)^2 &\equiv (-1 + 4i)^2 = -15 - 8i \equiv (-1, -1) \pmod 7, \\
+(6 + 25i)^4 &\equiv (0, 2) \equiv 436\,921\cdot (0, 1) \pmod 7.
+\end{align*}
+
+\section{Paso 2: Demostraci\'on del Teorema \#206 y extensi\'on a anillos conmutativos (Motor 3)}
+
+Sea $R$ un anillo conmutativo arbitrario y sea $G(R) = R \times R$ dotado del producto gaussiano $\mathrm{gm}$. Recordamos los tres lemas estructurales certificados en \path{Teorema206Phase7.lean}:
+\begin{enumerate}
+\item \textbf{Asociatividad (\path{gm_assoc}):} para cualesquiera $x = (x_1, x_2)$, $y = (y_1, y_2)$, $z = (z_1, z_2) \in G(R)$,
+\begin{align*}
+\mathrm{gm}(\mathrm{gm}(x,y),z)_1 &= x_1 y_1 z_1 - x_2 y_2 z_1 - x_1 y_2 z_2 - x_2 y_1 z_2 = \mathrm{gm}(x,\mathrm{gm}(y,z))_1, \\
+\mathrm{gm}(\mathrm{gm}(x,y),z)_2 &= x_1 y_1 z_2 - x_2 y_2 z_2 + x_1 y_2 z_1 + x_2 y_1 z_1 = \mathrm{gm}(x,\mathrm{gm}(y,z))_2.
+\end{align*}
+\item \textbf{Aditividad de potencias (\path{gp_add}):} por inducci\'on sobre $b \in \mathbb{N}$:
+\begin{itemize}
+\item Base ($b = 0$): $\mathrm{gp}(z, a + 0) = \mathrm{gp}(z, a) = \mathrm{gm}(\mathrm{gp}(z, a), (1, 0)) = \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, 0))$.
+\item Paso ($b \to b + 1$): suponiendo $\mathrm{gp}(z, a + b) = \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b))$, aplicamos \path{gm_assoc}:
+\begin{align*}
+\mathrm{gp}(z, a + b + 1)
+&= \mathrm{gm}(\mathrm{gp}(z, a + b), z) = \mathrm{gm}(\mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b)), z) \\
+&= \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gm}(\mathrm{gp}(z, b), z)) = \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b + 1)).
+\end{align*}
+\end{itemize}
+\item \textbf{M\'ultiplos del per\'iodo (\path{gp_mul_period}):} si $\mathrm{gp}(z, T) = (1, 0)$, por inducci\'on sobre $n \in \mathbb{N}$: para $n = 0$, $\mathrm{gp}(z, 0) = (1, 0)$; en el paso inductivo, $\mathrm{gp}(z, T(n + 1)) = \mathrm{gm}(\mathrm{gp}(z, Tn), \mathrm{gp}(z, T)) = \mathrm{gm}((1, 0), (1, 0)) = (1, 0)$.
+\end{enumerate}
+Aplicando la divisi\'on eucl\'idea $a = (a \bmod T) + T \lfloor a/T \rfloor$:
+\[
+\mathrm{gp}(z, a) = \mathrm{gm}\bigl(\mathrm{gp}(z, a \bmod T),\, \mathrm{gp}(z, T \lfloor a/T \rfloor)\bigr) = \mathrm{gm}(\mathrm{gp}(z, a \bmod T), (1, 0)) = \mathrm{gp}(z, a \bmod T).
+\]
+Como en cualquier anillo conmutativo $R$ se cumple $\mathrm{gp}((0, 1)_R, 4) = (1, 0)$, se concluye $\mathrm{gp}((0, 1)_R, a) = \mathrm{gp}((0, 1)_R, a \bmod 4)$ para todo $a \in \mathbb{N}$ (\path{generalizacion_unidad_imaginaria_anillo}). Especializando $R = \mathbb{Z}/7\mathbb{Z}$ se obtiene el Teorema \#206 (\path{phase7}) y la evaluaci\'on expl\'icita de las cuatro clases m\'odulo $4$ certificada en el Motor 1 (Tabla 2):
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{$a \bmod 4$} & \textbf{$\mathrm{gp}(h_{5,7}, a)$ en $(\mathbb{Z}/7\mathbb{Z})[i]$} & \textbf{Forma en $\mathbb{Z}[i]$} & \textbf{Parte im. $d_0$} & \textbf{Norma $N \bmod 7$} \\
+\hline
+$0$ & $(1, 0)$ & $+1$ & $0$ & $1$ \\
+$1$ & $(0, 1)$ & $+i$ & $+1$ & $1$ \\
+$2$ & $(6, 0) = (-1, 0)$ & $-1$ & $0$ & $1$ \\
+$3$ & $(0, 6) = (0, -1)$ & $-i$ & $-1 \equiv 6$ & $1$ \\
+\hline
+\end{tabular}
+\tablacaption{Evaluaci\'on exacta de las cuatro clases de $\mathrm{gp}(h_{5,7}, a)$ certificadas en el Motor 1.}
+\end{center}
+
+\section{Paso 3: Semiper\'iodo $2$, paridad imaginaria y exclusi\'on en $c = 1$ (Motores 2 y 4)}
+
+A partir de \path{phase7}, la divisi\'on por $4$ y por $2$ se acoplan inmediatamente: para todo $a \in \mathbb{N}$, o bien $a \bmod 4 = a \bmod 2$ (y entonces $\mathrm{gp}(h_{5,7}, a) = \mathrm{gp}(h_{5,7}, a \bmod 2)$), o bien $a \bmod 4 = (a \bmod 2) + 2$, en cuyo caso
+\begin{align*}
+\mathrm{gp}(h_{5,7}, a)
+&= \mathrm{gm}(\mathrm{gp}(h_{5,7}, a \bmod 2),\, \mathrm{gp}(h_{5,7}, 2)) \\
+&= \mathrm{gm}(\mathrm{gp}(h_{5,7}, a \bmod 2),\, (-1, 0)) = \mathrm{gn}(\mathrm{gp}(h_{5,7}, a \bmod 2)).
+\end{align*}
+Mirando la segunda coordenada (parte imaginaria $d_0 = (\mathrm{gp}(h_{5,7}, a))_2$):
+\begin{itemize}
+\item si $a \bmod 2 = 0$, entonces $a \bmod 4 \in \{0, 2\}$, luego $\mathrm{gp}(h_{5,7}, a) \in \{(1, 0), (-1, 0)\}$ y $d_0 = 0$;
+\item si $a \bmod 2 = 1$, entonces $a \bmod 4 \in \{1, 3\}$, luego $\mathrm{gp}(h_{5,7}, a) \in \{(0, 1), (0, -1)\}$ y $d_0 \in \{1, -1\}$.
+\end{itemize}
+Esto demuestra el Motor 2 (\path{paridad_y_parte_imaginaria_h5_7}). Sustituyendo en la relaci\'on de signos \path{signedRelation7} ($2 d_r = \pm d_0 \pm d_{17}$ en $\mathbb{Z}/7\mathbb{Z}$) del C\'odigo \#1:
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|p{5.8cm}|}
+\hline
+\textbf{Paridad de $a$} & \textbf{$d_0$} & \textbf{$d_{17}$} & \textbf{$d_r$} & \textbf{Evaluaci\'on de $2 d_r \in \{\pm d_0 \pm d_{17}\} \pmod 7$} \\
+\hline
+Par ($a \bmod 2 = 0$) & $0$ & $\pm 1$ & $\pm 1$ & $2 d_r \in \{2, 5\}$, pero $\pm d_0 \pm d_{17} \in \{1, 6\}$: vac\'io. \\
+Impar ($a \bmod 2 = 1$) & $\pm 1$ & $0$ & $0$ & $2 d_r = 0$, pero $\pm d_0 \pm d_{17} \in \{1, 6\}$: vac\'io. \\
+\hline
+\end{tabular}
+\tablacaption{Exclusi\'on completa de \path{signedRelation7} en $c = 1$ para todos los exponentes $a \in \mathbb{N}$ (Motor 4).}
+\end{center}
+N\'otese que $2 \cdot 1 = 2$, $2 \cdot (-1) \equiv 5 \pmod 7$, y ninguno de $\{2, 5\}$ coincide con $\{1, 6\}$, ni $0$ coincide con $\{1, 6\}$. En detalle, las seis combinaciones posibles de signos en $\mathbb{Z}/7\mathbb{Z}$ quedan cerradas expl\'icitamente:
+\begin{align*}
+\text{Par ($d_0 = 0$):}\quad &(d_{17}, d_r) \in \{(1,1), (1,6), (6,1), (6,6)\} \implies 2 d_r \in \{2, 5\} \cap \{1, 6\} = \emptyset, \\
+\text{Impar ($d_{17} = d_r = 0$):}\quad &d_0 \in \{1, 6\} \implies 2 d_r = 0 \notin \{1, 6\}.
+\end{align*}
+As\'i el Motor 4 (\path{puente_exclusion_c1_mod7_codigo01}) descarta simult\'aneamente los infinitos exponentes $a \in \mathbb{N}$ de $L = 5^a \cdot 17 \cdot 661$.
+
+\section{Paso 4: Minimalidad del per\'iodo $4$ y contraste con m\'odulo $191$ (Motor 5)}
+
+El Motor 5 (\path{necesidad_periodo_4_y_contraste_206}) verifica tres hechos de exactitud y contraste:
+\begin{enumerate}
+\item El per\'iodo $4$ no puede reducirse a $2$: $\mathrm{gp}(h_{5,7}, 2) = (-1, 0) = (6, 0) \neq (1, 0) = \mathrm{gp}(h_{5,7}, 0)$, porque $6 \not\equiv 1 \pmod 7$ (caracter\'istica impar $\neq 2$).
+\item Las cuatro clases $\{(1,0), (0,1), (6,0), (0,6)\}$ son distintas dos a dos en $(\mathbb{Z}/7\mathbb{Z})[i]$ (ya que $0, 1, 6$ son tres restos distintos m\'odulo $7$), formando el subgrupo c\'iclico $\langle h_{5,7} \rangle$ de orden $4$ e \'indice $[U_1(\mathbb{F}_7[i]) : \langle h_{5,7} \rangle] = 8/4 = 2$ dentro del c\'irculo unitario $U_1(\mathbb{F}_7[i])$ de orden $7 + 1 = 8$.
+\item Contraste con el m\'odulo $191$ (Teorema \#205): para $h_{5,191} = (15, 106) \in (\mathbb{Z}/191\mathbb{Z})[i]$, se tiene $\mathrm{gp}(h_{5,191}, 4) = (0, 190) = -i \neq (1, 0)$, por lo que el per\'iodo all\'i es $16$ (no $4$) y el \'indice en el c\'irculo unitario es $[U_1(\mathbb{F}_{191}[i]) : \langle h_{5,191} \rangle] = 192 / 16 = 12$. En el C\'odigo \#1, ambos m\'odulos cumplen papeles complementarios: el m\'odulo $7$ (Teorema \#206) cierra de golpe la rama $c = 1$ para todo $a \in \mathbb{N}$ mediante la paridad de $a$, mientras que el m\'odulo $191$ (Teorema \#205) proporciona la resoluci\'on fina en $8$ clases con signo necesaria para atacar la rama $c = 2$.
+\end{enumerate}
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete consta de dos m\'odulos Lean 4.36.0 + Mathlib compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+\item \path{Teorema206Phase7.lean}: extracto fiel de \path{phase7} (l\'ineas 95--96) y su infraestructura desde \path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}, \path{EXIT_CODE_1 = 0}.
+\item \path{Teorema206Phase7Verificado.lean}: importa el extracto y certifica los Motores 1--5 y \path{teorema_206_maestro}, \path{EXIT_CODE_2 = 0}.
+\end{itemize}
+El script independiente \path{PRUEBAS/verificar_teorema_206_sympy.py} (SymPy 1.14.0) confirm\'o \path{ALL_OK} en aritm\'etica exacta sobre cuatro bloques de control:
+\begin{itemize}
+\item primalidad inerte $7 \equiv 3 \pmod 4$, normalizaci\'on $25\cdot (0, 1) \equiv (0, 4) = (1+2i)^4 \pmod 7$ y norma $0^2 + 1^2 = 1$;
+\item ciclo exacto de longitud $4$ verificado para todos los exponentes $0 \le a \le 40$: $(1,0), (0,1), (6,0), (0,6)$;
+\item imposibilidad de \path{signedRelation7} tanto en el caso par ($d_0 = 0, d_{17}, d_r \in \{1, 6\}$) como en el caso impar ($d_0 \in \{1, 6\}, d_{17} = d_r = 0$);
+\item contraste con $h_{5,191} = (15, 106) \in (\mathbb{Z}/191\mathbb{Z})[i]$, donde $h_{5,191}^4 = (0, 190) \neq (1, 0)$.
+\end{itemize}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.7cm}|p{3.8cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Papel en la demostraci\'on} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{phase7} & Teorema \#206 oficial (Paso 2). & \path{propext, Quot.sound} \\
+\path{normalizacion_y_ciclo_cuatro_h5_7} & Motor 1: normalizaci\'on y ciclo $4$ (Paso 1). & \path{propext, Quot.sound} \\
+\path{paridad_y_parte_imaginaria_h5_7} & Motor 2: paridad imaginaria (Paso 3). & \path{propext, Quot.sound} \\
+\path{generalizacion_unidad_imaginaria_anillo} & Motor 3: anillos conmutativos $R$ (Paso 2). & \path{propext, Quot.sound} \\
+\path{puente_exclusion_c1_mod7_codigo01} & Motor 4: exclusi\'on $c = 1$ (Paso 3). & \path{propext, Quot.sound} \\
+\path{necesidad_periodo_4_y_contraste_206} & Motor 5: minimalidad y contraste (Paso 4). & \path{propext, Quot.sound} \\
+\path{teorema_206_maestro} & S\'intesis unificada del paquete (Pasos 1--4). & \path{propext, Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Resumen de declaraciones certificadas y axiomas en Lean 4.36.0 + Mathlib.}
+\end{center}
+
+\medskip\noindent\textbf{Cierre de alcance honesto.} Todas las declaraciones compiladas exhiben \path{0 sorry}, \path{0 sorryAx}, ausencia de \path{native_decide} y dependencia exclusiva de axiomas est\'andar de Lean 4 (sin siquiera \path{Classical.choice}). El Teorema \#206 certifica incondicionalmente la reducci\'on m\'odulo $4$ de $h_{5,7}^a$ y cierra la relaci\'on de signos m\'odulo $7$ en $c = 1$ para la familia $L = 5^a \cdot 17 \cdot 661$; el cierre global del nivel triprimo $N_3$ y del problema $9/9$ con $\omega(E) \ge 4$ permanecen abiertos en MILO.
+
+\end{document}

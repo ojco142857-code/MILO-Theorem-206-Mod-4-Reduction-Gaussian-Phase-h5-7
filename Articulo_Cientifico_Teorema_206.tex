@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent{\small\textbf{Tabla \thetablacnt:} #1}\par\medskip}
+
+\newcounter{thm}[section]
+\renewcommand{\thethm}{\thesection.\arabic{thm}}
+\newenvironment{teorema}[1][]{\refstepcounter{thm}\par\medskip\noindent\textbf{Teorema \thethm}\ifx&#1&\else\ \textbf{(#1)}\fi.\ \itshape}{\par\medskip}
+\newenvironment{proposicion}[1][]{\refstepcounter{thm}\par\medskip\noindent\textbf{Proposici\'on \thethm}\ifx&#1&\else\ \textbf{(#1)}\fi.\ \itshape}{\par\medskip}
+\newenvironment{demostracion}{\par\noindent\textit{Demostraci\'on.}\ }{\hfill$\square$\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Reducci\'on Universal M\'odulo $4$ de la Fase Gaussiana $h_{5,7}$ en $(\mathbb{Z}/7\mathbb{Z})[i]$ y Exclusi\'on en $c = 1$}\\[0.6em]
+{\large Teorema \#206 del \'Indice Maestro de MILO (\path{phase7})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad---\quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 22 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el marco del problema abierto de los cuadrados m\'agicos $3\times 3$ estrictamente positivos de nueve cuadrados perfectos distintos ($9/9$), y dentro del Bloque Modular 1 del C\'odigo \#1 de MILO para la familia infinita de centros triprimos $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$), se demuestra y certifica formalmente en Lean 4.36.0 + Mathlib el Teorema \#206 (\path{phase7}). El teorema establece que en el cuerpo cuadr\'atico finito $(\mathbb{Z}/7\mathbb{Z})[i] \cong \mathbb{F}_{49}$, toda potencia de la fase normalizada $h_{5,7} = (0, 1) = i$ asociada a $(1 + 2i)^4 / 25$ se reduce universalmente a su resto m\'odulo $4$: $\mathrm{gp}(h_{5,7}, a) = \mathrm{gp}(h_{5,7}, a \bmod 4)$ para todo $a \in \mathbb{N}$. Se certifican adem\'as cinco motores estructurales: el ciclo exacto de longitud $4$, la ley de paridad de la parte imaginaria ($0$ para $a$ par y $\pm 1$ para $a$ impar), la generalizaci\'on universal a cualquier anillo conmutativo $R$, el puente directo hacia la exclusi\'on modular completa en $c = 1$ para todos los exponentes $a \in \mathbb{N}$, y el contraste con el per\'iodo $16$ m\'odulo $191$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados m\'agicos de cuadrados $3\times 3$, nivel triprimo $N_3$, familia $L = 5^a \cdot 17 \cdot 661$, enteros gaussianos m\'odulo $7$, reducci\'on m\'odulo $4$, exclusi\'on en $c = 1$, verificaci\'on formal Lean 4.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema de los cuadrados m\'agicos de cuadrados $3\times 3$ pregunta si existen nueve enteros positivos distintos $z_1, \dots, z_9 \in \mathbb{Z}_{>0}$, primitivos, cuyos cuadrados $+z_i^2 > 0$ cumplan las ocho sumas m\'agicas iguales a $3E^2$. La literatura est\'andar —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome y Yamagishi~\cite{RomeYamagishi2021}, y Auel y Singer~\cite{AuelSinger2023}— traduce estas condiciones a curvas el\'ipticas y factorizaciones en $\mathbb{Z}[i]$.
+
+En el programa MILO, los niveles $N_1$ ($\omega(E)=1$) y $N_2$ ($\omega(E)=2$) est\'an cerrados incondicionalmente. Dentro del nivel triprimo $N_3$, el C\'odigo \#1 (\path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}) ataca la familia infinita $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$) reduciendo la fase normalizada $h_5 = (1 + 2i)^4 / 25 = (-7 - 24i)/25$ al cuerpo finito $(\mathbb{Z}/7\mathbb{Z})[i]$ (como $7 \equiv 3 \pmod 4$, el primo $7$ es inerte en $\mathbb{Z}[i]$). Como $-7 \equiv 0$, $-24 \equiv 4$ y $25 \equiv 4 \pmod 7$, resulta $h_{5,7} = (0, 1) = i$. El motor que colapsa todos los exponentes $a \in \mathbb{N}$ en cuatro clases exactas es el Teorema \#206.
+
+\begin{teorema}[Teorema \#206 de MILO --- \path{phase7}]\label{thm:206}
+Para todo n\'umero natural $a \in \mathbb{N}$, en el anillo gaussiano \path{G (ZMod 7)} $= (\mathbb{Z}/7\mathbb{Z})[i]$ se cumple
+\[
+\mathrm{gp}(h_{5,7}, a) = \mathrm{gp}(h_{5,7}, a \bmod 4), \qquad h_{5,7} = (0, 1).
+\]
+\end{teorema}
+
+Adem\'as del enunciado oficial, este paquete formaliza cinco motores estructurales: (i) la normalizaci\'on $25 h_{5,7} = (1+2i)^4 \pmod 7$ y la evaluaci\'on expl\'icita de las cuatro clases m\'odulo $4$; (ii) la reducci\'on con signo m\'odulo $2$ y la ley exacta de la parte imaginaria ($0$ si $a$ es par, $\pm 1$ si $a$ es impar); (iii) la extensi\'on universal $\mathrm{gp}((0,1), a) = \mathrm{gp}((0,1), a \bmod 4)$ a cualquier anillo conmutativo $R$; (iv) el puente directo que deduce la exclusi\'on modular en $c = 1$ ($\neg\mathrm{signedRelation7}$) para **todo exponente $a \in \mathbb{N}$** de $L = 5^a \cdot 17 \cdot 661$; y (v) la minimalidad del per\'iodo $4$ y su contraste con el m\'odulo $191$ (Teorema \#205).
+
+\medskip\noindent\textbf{Delimitaci\'on honesta del alcance.} El Teorema~\ref{thm:206} certifica incondicionalmente la reducci\'on m\'odulo $4$ de $h_{5,7}^a$ en $(\mathbb{Z}/7\mathbb{Z})[i]$ y, mediante su puente en Motor 4, cierra la relaci\'on de signos m\'odulo $7$ en $c = 1$ para todos los exponentes $a \in \mathbb{N}$ de la familia $L = 5^a \cdot 17 \cdot 661$. No cierra por s\'i solo todo el nivel triprimo $N_3$ ni resuelve el problema global $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Ciclo de orden $4$, paridad imaginaria y generalizaci\'on (Motores 1--3)}
+
+La clave de \path{phase7} reside en que $h_{5,7} = (0, 1)$ coincide exactamente con la unidad imaginaria $i$ en $(\mathbb{Z}/7\mathbb{Z})[i]$, cuyo ciclo de potencias es universal en cualquier anillo conmutativo $R$.
+
+\begin{proposicion}[Motores 1, 2 y 3]\label{prop:m123}
+Se verifican simult\'aneamente las tres propiedades siguientes:
+\begin{enumerate}
+\item (\path{normalizacion_y_ciclo_cuatro_h5_7}): $25 h_{5,7} = (1+2i)^4 \pmod 7$, $N(h_{5,7}) = 1$, y para todo $a \in \mathbb{N}$, $\mathrm{gp}(h_{5,7}, a)$ toma los valores $(1,0)$, $(0,1)$, $(-1,0)$, $(0,-1)$ seg\'un $a \bmod 4 = 0, 1, 2, 3$.
+\item (\path{paridad_y_parte_imaginaria_h5_7}): para todo $a \in \mathbb{N}$, $\mathrm{gp}(h_{5,7}, a) = \pm \mathrm{gp}(h_{5,7}, a \bmod 2)$; si $a$ es par entonces $(\mathrm{gp}(h_{5,7}, a))_2 = 0$, y si $a$ es impar entonces $(\mathrm{gp}(h_{5,7}, a))_2 \in \{1, -1\}$.
+\item (\path{generalizacion_unidad_imaginaria_anillo}): para cualquier anillo conmutativo $R$ y todo $a \in \mathbb{N}$, $\mathrm{gp}((0, 1)_R, a) = \mathrm{gp}((0, 1)_R, a \bmod 4)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{demostracion}
+En todo anillo conmutativo $R$, el producto gaussiano $\mathrm{gm}$ es asociativo (\path{gm_assoc}), lo cual implica por inducci\'on la aditividad $\mathrm{gp}(z, a+b) = \mathrm{gm}(\mathrm{gp}(z,a), \mathrm{gp}(z,b))$ y que cualquier per\'iodo $\mathrm{gp}(z,T) = (1,0)$ satisface $\mathrm{gp}(z,Tn) = (1,0)$ para todo $n \in \mathbb{N}$. Escribiendo $a = (a \bmod T) + T\lfloor a/T \rfloor$ se obtiene $\mathrm{gp}(z, a) = \mathrm{gp}(z, a \bmod T)$ (\path{gp_mod_period}). Para $z = (0, 1)_R$ se tiene $(0,1)^2 = (-1, 0)$, $(0,1)^3 = (0, -1)$ y $(0,1)^4 = (1, 0)$; aplicando \path{gp_mod_period} con $T = 4$ se demuestra (3), y tomando $R = \mathbb{Z}/7\mathbb{Z}$ se obtiene el Teorema~\ref{thm:206} y los cuatro casos de (1). Como $a \bmod 4 \in \{0, 2\}$ cuando $a$ es par y $a \bmod 4 \in \{1, 3\}$ cuando $a$ es impar, la segunda coordenada es $0$ para $a$ par y $\pm 1$ para $a$ impar, estableciendo (2).
+\end{demostracion}
+
+\section{Puente hacia la exclusi\'on en $c = 1$ y contraste (Motores 4 y 5)}
+
+En la rama $c = 1$ de $L = 5^a \cdot 17 \cdot 661$, la progresi\'on aritm\'etica de cuadrados sobre las l\'ineas centrales induce en $(\mathbb{Z}/7\mathbb{Z})[i]$ una relaci\'on lineal con signos entre las partes imaginarias normalizadas de los tres factores del centro:
+\[
+2 d_r = \pm d_0 \pm d_{17} \pmod 7 \qquad (\text{\path{signedRelation7}}),
+\]
+donde $d_0 = (\mathrm{gp}(h_{5,7}, a))_2$ recorre los valores de la fase $h_{5,7}^a$:
+\begin{align*}
+\mathrm{gp}(h_{5,7}, 0) &= (1, 0), & \mathrm{gp}(h_{5,7}, 1) &= (0, 1), \\
+\mathrm{gp}(h_{5,7}, 2) &= (6, 0) = (-1, 0), & \mathrm{gp}(h_{5,7}, 3) &= (0, 6) = (0, -1).
+\end{align*}
+Al sustituir estos valores seg\'un la paridad de $a \in \mathbb{N}$:
+\begin{itemize}
+\item Si $a$ es par, $d_0 = 0$ mientras $d_{17}, d_r \in \{1, 6\}$; entonces $2 d_r \in \{2, 5\}$, pero $\pm d_0 \pm d_{17} \in \{1, 6\}$, contradicci\'on m\'odulo $7$.
+\item Si $a$ es impar, $d_0 \in \{1, 6\}$ mientras $d_{17} = d_r = 0$; entonces $2 d_r = 0$, pero $\pm d_0 \pm d_{17} \in \{1, 6\}$, contradicci\'on m\'odulo $7$.
+\end{itemize}
+Esto certifica el Motor 4 (\path{puente_exclusion_c1_mod7_codigo01}) para todos los exponentes $a \in \mathbb{N}$ simult\'aneamente. La Tabla 1 resume la partici\'on exacta y su contraste con el m\'odulo $191$ (Motor 5, \path{necesidad_periodo_4_y_contraste_206}):
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|p{5.8cm}|}
+\hline
+\textbf{$a \bmod 4$} & \textbf{$\mathrm{gp}(h_{5,7}, a)$} & \textbf{Parte im. $d_0$} & \textbf{Paridad de $a$} & \textbf{Obstrucci\'on en $c = 1$ m\'odulo $7$} \\
+\hline
+$0$ & $(1, 0)$ & $0$ & Par & $2d_r = \pm d_{17} \Rightarrow \pm 2 \equiv \pm 1 \pmod 7$ (imposible). \\
+$1$ & $(0, 1)$ & $+1$ & Impar & $0 = \pm 1 \pmod 7$ (imposible). \\
+$2$ & $(6, 0) = (-1, 0)$ & $0$ & Par & $2d_r = \pm d_{17} \Rightarrow \pm 2 \equiv \pm 1 \pmod 7$ (imposible). \\
+$3$ & $(0, 6) = (0, -1)$ & $-1$ & Impar & $0 = \pm 1 \pmod 7$ (imposible). \\
+\hline
+\end{tabular}
+\tablacaption{Ciclo de orden $4$ de $h_{5,7}$ y exclusi\'on completa de $c = 1$ m\'odulo $7$ para todo $a \in \mathbb{N}$.}
+\end{center}
+
+En el C\'odigo \#1 ($L = 5^a \cdot 17 \cdot 661$), las tres fases normalizadas m\'odulo $7$ pertenecen al mismo subgrupo c\'iclico $\langle i \rangle \subset U_1(\mathbb{F}_7[i])$ de orden $4$ (Tabla 2), mientras que el Motor 5 (\path{necesidad_periodo_4_y_contraste_206}) certifica la minimalidad del per\'iodo $4$ ($\mathrm{gp}(h_{5,7}, 2) = (6, 0) \neq (1, 0)$) y el contraste frente al m\'odulo $191$, donde $\mathrm{gp}(h_{5,191}, 4) = (0, 190) = -i \neq (1, 0)$ y el per\'iodo asciende a $16$:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Primo del centro} & \textbf{Factor gaussiano $\pi$} & \textbf{Norma $\pi^4 \bmod 7$} & \textbf{Fase $h_{p,7}$} & \textbf{Orden en $(\mathbb{Z}/7\mathbb{Z})[i]$} \\
+\hline
+$5$ & $1 + 2i$ & $(0, 4) = 25\cdot (0, 1)$ & $h_{5,7} = (0, 1) = i$ & $4$ (Teorema \#206) \\
+$17$ & $1 + 4i$ & $(0, 5) = 289\cdot (0, 6)$ & $h_{17,7} = (0, 6) = -i$ & $4$ \\
+$661$ & $6 + 25i$ & $(0, 2) = 436\,921\cdot (0, 1)$ & $h_{661,7} = (0, 1) = i$ & $4$ \\
+\hline
+\end{tabular}
+\tablacaption{Normalizaciones exactas m\'odulo $7$ de los tres primos del centro $L = 5^a \cdot 17 \cdot 661$ en el C\'odigo \#1.}
+\end{center}
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La compilaci\'on en serie en Lean 4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) produjo \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, con cero errores, cero advertencias, cero \path{sorry}, cero \path{sorryAx}, sin \path{native_decide} y solo axiomas est\'andar. La verificaci\'on independiente en SymPy 1.14.0 (\path{PRUEBAS/verificar_teorema_206_sympy.py}) devolvi\'o \path{ALL_OK}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.7cm}|p{3.8cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico certificado} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{phase7} & Teorema \#206 oficial ($\forall a,\ h_{5,7}^a = h_{5,7}^{a \bmod 4}$). & \path{propext, Quot.sound} \\
+\path{normalizacion_y_ciclo_cuatro_h5_7} & Motor 1: normalizaci\'on y 4 clases exactas. & \path{propext, Quot.sound} \\
+\path{paridad_y_parte_imaginaria_h5_7} & Motor 2: semiper\'iodo $2$ y parte imaginaria. & \path{propext, Quot.sound} \\
+\path{generalizacion_unidad_imaginaria_anillo} & Motor 3: extensi\'on a todo anillo conmutativo $R$. & \path{propext, Quot.sound} \\
+\path{puente_exclusion_c1_mod7_codigo01} & Motor 4: exclusi\'on $c = 1$ para todo $a \in \mathbb{N}$. & \path{propext, Quot.sound} \\
+\path{necesidad_periodo_4_y_contraste_206} & Motor 5: minimalidad y contraste mod $191$. & \path{propext, Quot.sound} \\
+\path{teorema_206_maestro} & S\'intesis unificada del paquete \#206. & \path{propext, Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean 4.36.0 + Mathlib para el Teorema \#206.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A. Bremner, \textit{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} A. J. Cain, \textit{Nine Squares: A Survey of the $3\times 3$ Magic Square of Squares Problem}, manuscrito de revisi\'on, 2019.
+\bibitem{RomeYamagishi2021} N. Rome y S. Yamagishi, \textit{On the existence of magic squares of squares}, arXiv:2109.13946, 2021.
+\bibitem{AuelSinger2023} A. Auel y M. Singer, \textit{Rational points on magic squares of squares}, manuscrito, 2023.
+\bibitem{MILOFuente} Proyecto MILO, \textit{M\'odulo formal \path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}}, l\'ineas 95--96 (C\'odigo \#1), 2026.
+\bibitem{MILODemo206} G. A. Rojas Avil\'es, \textit{Demostraci\'on completa del Teorema \#206 de MILO (\path{Demostracion_Completa_Teorema_206.pdf})}, paquete adjunto, 2026.
+\end{thebibliography}
+
+\end{document}
